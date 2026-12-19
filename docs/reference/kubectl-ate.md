@@ -434,6 +434,20 @@ kubectl ate delete egress-policy <actor-name> -a <atespace> --uid <uid> --versio
 | `VERSION` | The policy's version, bumped on every update. |
 | `AGE` | Time elapsed since the policy was created. |
 
+### Pre-Flight Policy Linting
+
+`kubectl ate lint` checks `EgressPolicy` and `ActorTemplate` manifests offline (via `-f <manifest>`) or against a live cluster before applying them, surfacing hazards such as wildcard `*` / `ports.all` rules combined with credential injection (`Rule-of-Two` / Lethal Trifecta), cleartext HTTP credential forwarding, ambient credential env vars, and permissive container `security_context` settings.
+
+```bash
+# Lint a local EgressPolicy or ActorTemplate manifest before apply
+kubectl ate lint -f policy.yaml --strict
+kubectl ate lint -f policy.yaml --untrusted-input --strict -o json
+
+# Lint a live actor's EgressPolicy or an ActorTemplate in the cluster
+kubectl ate lint egress-policy my-actor -a <atespace> --untrusted-input --strict
+kubectl ate lint actor-template my-template -a <atespace> --strict
+```
+
 ### Logs
 
 `kubectl ate logs` requires a resource-type subcommand. The only supported resource type is `actor`:
